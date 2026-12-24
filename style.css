@@ -338,22 +338,29 @@ button {
   place-items: center;
   border-radius: 19px;
   background: var(--glass);
-  box-shadow: inset 0 0 0 0.5px var(--glass-edge);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   color: var(--fg);
 }
-.topbar .goal-ring > svg:first-child { width: 28px; height: 28px; transform: rotate(-90deg); stroke-width: 3; }
+/* The ring is the button's edge. */
+.topbar .goal-ring > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  stroke-width: 3;
+}
 .goal-track { stroke: var(--fg-2); opacity: 0.3; }
 .goal-fill { transition: stroke-dasharray 0.4s var(--ease-ios); }
 .goal-fill.empty { opacity: 0; }
 .goal-left {
   position: absolute;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.topbar .goal-check { position: absolute; width: 14px; height: 14px; stroke-width: 2.6; }
+.topbar .goal-check { position: absolute; width: 20px; height: 20px; stroke-width: 2.6; }
 :is(.goal-ring, .goal-mini):not(.done) .goal-check,
 .goal-ring.done .goal-left { display: none; }
 
