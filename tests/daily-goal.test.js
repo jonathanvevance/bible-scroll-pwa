@@ -1,4 +1,6 @@
-import { dayOf, goalFrom, steppedGoal, versesReadToday, withVerseRead } from '../src/core/daily-goal.js';
+import {
+  dayOf, goalFrom, mergedDays, monthCells, steppedGoal, versesReadToday, withDayMet, withVerseRead,
+} from '../src/core/daily-goal.js';
 import { test, eq } from './runner.js';
 
 const at = (y, m, d, h = 12, min = 0) => new Date(y, m - 1, d, h, min).getTime();
@@ -40,4 +42,24 @@ test('the goal is 20 until one is chosen, and steps by 5 from 5 to 100', () => {
   eq(steppedGoal(20, -1), 15, 'down');
   eq(steppedGoal(5, -1), 5, 'no lower than 5');
   eq(steppedGoal(100, 1), 100, 'no higher than 100');
+});
+
+test('a day goes into the record when the goal is met, and back out when not', () => {
+  eq(withDayMet(['2026-12-20'], '2026-12-24', true), ['2026-12-20', '2026-12-24'], 'met');
+  eq(withDayMet(['2026-12-24', '2026-12-20'], '2026-12-24', true), ['2026-12-20', '2026-12-24'], 'once, in order');
+  eq(withDayMet(['2026-12-20', '2026-12-24'], '2026-12-24', false), ['2026-12-20'], 'goal raised past the count');
+  eq(withDayMet('junk', '2026-12-24', true), ['2026-12-24'], 'an unreadable record starts over');
+});
+
+test('restoring merges the two records', () => {
+  eq(mergedDays(['2026-12-24', '2026-12-01'], ['2026-12-01', '2026-11-30']), ['2026-11-30', '2026-12-01', '2026-12-24'], 'merged');
+  eq(mergedDays(undefined, ['2026-12-01']), ['2026-12-01'], 'nothing kept yet');
+});
+
+test('the month as calendar cells, weeks starting on Sunday', () => {
+  const cells = monthCells(at(2026, 12, 24));
+  eq(cells.slice(0, 3), [null, null, { date: 1, day: '2026-12-01' }], 'December 2026 starts on a Tuesday');
+  eq(cells.length, 2 + 31, 'every day');
+  eq(cells.at(-1), { date: 31, day: '2026-12-31' }, 'last day');
+  eq(monthCells(at(2026, 2, 1)).length, 28, 'February 2026 starts on a Sunday');
 });

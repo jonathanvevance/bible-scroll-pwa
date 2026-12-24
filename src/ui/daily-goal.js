@@ -1,6 +1,10 @@
-import { MAX_GOAL, MIN_GOAL, goalFrom, steppedGoal, versesReadToday, withVerseRead } from '../core/daily-goal.js';
+import {
+  MAX_GOAL, MIN_GOAL, dayOf, goalFrom, monthCells, steppedGoal, versesReadToday, withDayMet, withVerseRead,
+} from '../core/daily-goal.js';
 import { prefs } from '../data/prefs.js';
 import { reduceMotion } from './app-state.js';
+import { goalDaysChanged } from './backup.js';
+import { el } from './dom.js';
 import { pauseFeed, settledVerse } from './feed.js';
 import { currentTab } from './tabs.js';
 
@@ -66,10 +70,40 @@ function showGoal() {
   goalValue.textContent = String(goal);
   less.disabled = goal <= MIN_GOAL;
   more.disabled = goal >= MAX_GOAL;
+  recordToday(done);
+  if (!goalMenu.hidden) showMonth();
 
   // A new day starts the ring over, even with the app left open overnight.
   clearTimeout(midnightTimer);
   midnightTimer = setTimeout(showGoal, new Date().setHours(24, 0, 1, 0) - Date.now());
+}
+
+/** Past days keep the goal they had; today follows the count and the goal as they change. */
+function recordToday(met) {
+  const days = prefs.goalDays.get();
+  const next = withDayMet(days, dayOf(Date.now()), met);
+  if (next.length === days.length) return;
+  prefs.goalDays.set(next);
+  goalDaysChanged();
+}
+
+const goalMonth = document.getElementById('goalMonth');
+const goalCalendar = document.getElementById('goalCalendar');
+const monthName = new Intl.DateTimeFormat(undefined, { month: 'long' });
+
+function showMonth() {
+  const now = Date.now();
+  const today = dayOf(now);
+  const met = new Set(prefs.goalDays.get());
+  goalMonth.textContent = monthName.format(now);
+  goalCalendar.replaceChildren(
+    ...['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((w) => el('span', { className: 'goal-weekday', textContent: w })),
+    ...monthCells(now).map((cell) => {
+      if (!cell) return el('span');
+      const state = met.has(cell.day) ? 'met' : cell.day === today ? 'today' : cell.day > today ? 'future' : '';
+      return el('span', { className: `goal-day ${state}`, textContent: String(cell.date) });
+    }),
+  );
 }
 
 function changeGoal(direction) {
@@ -85,8 +119,8 @@ function openGoalMenu() {
   clearTimeout(closeTimer);
   goalMenu.classList.remove('closing');
   pauseFeed();
-  showGoal();
   goalMenu.hidden = false;
+  showGoal();
 }
 
 /** Shrinks back into the ring, the way it came out, then hides. */
@@ -113,4 +147,5 @@ document.addEventListener('visibilitychange', () => {
   checkReading();
   if (!document.hidden) showGoal();
 });
-showGoal();
+// Once every module has loaded: recording today can reach the backup module, which may not have yet.
+queueMicrotask(showGoal);

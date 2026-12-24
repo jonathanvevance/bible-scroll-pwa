@@ -4,7 +4,7 @@ import { unpackKey } from './references.js';
 
 export const BACKUP_FORMAT = 1;
 
-/** The backup's reflections and likes, checked in full first so a bad file writes nothing. */
+/** The backup's reflections, likes and goal days, checked in full first so a bad file writes nothing. */
 export function readBackup(text) {
   let data;
   try { data = JSON.parse(text); } catch { data = null; }
@@ -36,5 +36,11 @@ export function readBackup(text) {
       updatedAt: Number.isFinite(r.updatedAt) ? r.updatedAt : null,
     };
   });
-  return { reflections, likes };
+  // Backups made before the daily goal have no goal days.
+  const goalDays = data.goalDays ?? [];
+  const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  if (!Array.isArray(goalDays) || !goalDays.every(isDay)) {
+    throw new Error('The goal days in this backup are damaged, so nothing was restored.');
+  }
+  return { reflections, likes, goalDays };
 }

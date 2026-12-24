@@ -363,6 +363,28 @@ button {
 .goal-mini .goal-check { position: relative; width: 20px; height: 20px; stroke-width: 2.6; }
 .goal-headline { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .goal-detail { margin: 0; font-size: 13px; color: var(--fg-2); }
+/* This month: the days the goal was met filled in, today ringed until it is. */
+.goal-month { margin: 0; padding: 10px 16px 4px; font-size: 13px; color: var(--fg-2); border-top: 0.5px solid var(--sep); }
+.goal-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+  justify-items: center;
+  padding: 2px 12px 12px;
+}
+.goal-weekday { padding: 4px 0 2px; font-size: 11px; font-weight: 600; color: var(--fg-2); }
+.goal-day {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.goal-day.met { background: var(--fg); color: var(--bg); font-weight: 600; }
+.goal-day.today { box-shadow: inset 0 0 0 1.5px var(--fg); font-weight: 600; }
+.goal-day.future { color: var(--fg-2); opacity: 0.5; }
 .goal-setting {
   display: flex;
   align-items: center;

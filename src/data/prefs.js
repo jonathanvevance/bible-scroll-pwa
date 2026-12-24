@@ -43,6 +43,8 @@ export function preferences(prefix, storage = localStorage) {
     versesToday: json('versesToday', () => ({ day: '', keys: [] })),
     /** Verses a day to aim for, or 0 for the default. */
     dailyGoal: number('dailyGoal'),
+    /** The days the daily goal was met, as "2026-12-24", in order. Backed up. */
+    goalDays: json('goalDays', () => []),
   };
 }
 

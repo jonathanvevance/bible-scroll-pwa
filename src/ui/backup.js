@@ -1,4 +1,5 @@
 import { BACKUP_FORMAT, readBackup } from '../core/backup-file.js';
+import { mergedDays } from '../core/daily-goal.js';
 import { daysAgo } from '../core/dates.js';
 import { unpackKey, verseName } from '../core/references.js';
 import { prefs } from '../data/prefs.js';
@@ -15,8 +16,8 @@ import { currentTab } from './tabs.js';
 // through the share sheet.
 // Restoring only needs id, verseKey, body, createdAt, timeZoneID and updatedAt for a reflection,
 // and verseKey and createdAt for a like; the reference, verse text and ISO date are there so the
-// file still makes sense without the app. Likes were added without a new format number: older
-// versions of the app ignore them rather than refusing the file.
+// file still makes sense without the app. Likes and goal days were added without a new format
+// number: older versions of the app ignore them rather than refusing the file.
 
 const backup = document.getElementById('backup');
 const backupStatus = document.getElementById('backupStatus');
@@ -73,6 +74,7 @@ async function backupFile() {
     count: reflections.length,
     reflections,
     likes,
+    goalDays: prefs.goalDays.get(),
   };
   // One fixed name, so saving to the same folder offers to replace the last backup. Chrome on
   // Android shares only some file types, not JSON, so there it's a .txt file (still JSON inside).
@@ -93,6 +95,8 @@ function invalidateBackup() {
   backupBuild++;
   setBackupEnabled(false);
 }
+/** The days the goal was met are in the file too. */
+export const goalDaysChanged = invalidateBackup;
 onJournalChange(() => {
   invalidateBackup();
   updateBackupReminder();
@@ -136,7 +140,7 @@ function updateBackupStatus() {
   // from the Home Screen is kept.
   const inSafariTab = !matchMedia('(display-mode: standalone)').matches && !navigator.standalone;
   const where = android ? 'Save it to Google Drive or Files.' : 'Save to Files, then iCloud Drive.';
-  backupStatus.textContent = `${status}\nIncludes reflections and liked verses. ${where}`
+  backupStatus.textContent = `${status}\nIncludes reflections, liked verses and the days you met your goal. ${where}`
     + (inSafariTab ? '\nIn a Safari tab, your reflections can be cleared if you stay away for a while. '
       + 'Add Bible Scroll to your Home Screen to keep them.' : '');
 }
@@ -281,9 +285,10 @@ const restoreFile = document.getElementById('restoreFile');
 const plural = (n) => `${n} reflection${n === 1 ? '' : 's'}`;
 
 async function restoreFrom(file) {
-  const { reflections, likes } = readBackup(await file.text());
+  const { reflections, likes, goalDays } = readBackup(await file.text());
   const { added, skipped } = await journal.importMany(reflections);
   const likesAdded = await journal.importMarks(LIKE, likes);
+  prefs.goalDays.set(mergedDays(prefs.goalDays.get(), goalDays));
   return { added, skipped: skipped + likes.length - likesAdded, likesAdded };
 }
 

@@ -6,19 +6,31 @@ const reflection = {
   body: 'Loved', createdAt: 100, createdAtISO: '1970-01-01T00:00:00.100Z', timeZoneID: 'Asia/Kolkata', updatedAt: null,
 };
 const like = { verseKey: 1_001_001, reference: 'Genesis 1:1', verseText: 'In the beginning…', createdAt: 200, createdAtISO: '' };
-const file = (extra = {}) => JSON.stringify({ app: 'Bible Scroll', format: 1, reflections: [reflection], likes: [like], ...extra });
+const file = (extra = {}) => JSON.stringify({
+  app: 'Bible Scroll', format: 1, reflections: [reflection], likes: [like], goalDays: ['2026-12-23'], ...extra,
+});
 
 test('readBackup keeps only what restoring needs', () => {
   eq(readBackup(file()), {
     reflections: [{ id: 'r1', verseKey: 43_003_016, body: 'Loved', createdAt: 100, timeZoneID: 'Asia/Kolkata', updatedAt: null }],
     likes: [{ verseKey: 1_001_001, createdAt: 200 }],
+    goalDays: ['2026-12-23'],
   }, 'result');
 });
 
-test('readBackup: backups from before likes existed', () => {
+test('readBackup: backups from before likes or goal days existed', () => {
   const data = JSON.parse(file());
   delete data.likes;
-  eq(readBackup(JSON.stringify(data)).likes, [], 'likes');
+  delete data.goalDays;
+  const result = readBackup(JSON.stringify(data));
+  eq(result.likes, [], 'likes');
+  eq(result.goalDays, [], 'goal days');
+});
+
+test('readBackup rejects damaged goal days', async () => {
+  for (const goalDays of ['2026-12-23', [20261223], ['Dec 23'], [null]]) {
+    await throws(() => readBackup(file({ goalDays })), /goal days in this backup are damaged/, JSON.stringify(goalDays));
+  }
 });
 
 test('readBackup fills a missing time zone and keeps an edit date', () => {
@@ -58,5 +70,6 @@ test('readBackup: a backup from the separate Malayalam app, as it wrote them', (
   eq(readBackup(JSON.stringify(data, null, 2)), {
     reflections: [{ id: 'm1', verseKey: 19_023_001, body: 'എന്റെ ഇടയൻ', createdAt: 300, timeZoneID: 'Asia/Kolkata', updatedAt: null }],
     likes: [{ verseKey: 43_003_016, createdAt: 400 }],
+    goalDays: [],
   }, 'result');
 });

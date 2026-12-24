@@ -119,7 +119,7 @@ test('a verse counts as read after 3 seconds in view; leaving the Bible tab star
   const { prefs } = await appModule('src/data/prefs.js');
   const { goToVerse } = await appModule('src/ui/feed.js');
   const { showTab } = await appModule('src/ui/tabs.js');
-  const saved = { lastVerse: prefs.lastVerse.get(), versesToday: prefs.versesToday.get() };
+  const saved = { lastVerse: prefs.lastVerse.get(), versesToday: prefs.versesToday.get(), goalDays: prefs.goalDays.get() };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const { dayOf } = await appModule('src/core/daily-goal.js');
   const read = () => prefs.versesToday.get().keys;
@@ -142,6 +142,7 @@ test('a verse counts as read after 3 seconds in view; leaving the Bible tab star
 
   prefs.lastVerse.set(saved.lastVerse);
   prefs.versesToday.set(saved.versesToday);
+  prefs.goalDays.set(saved.goalDays);
   frame.remove();
 });
 
@@ -150,19 +151,32 @@ test("the ring's menu shows today's count and changes the goal", async () => {
   ok(doc, 'app started');
   const { prefs } = await appModule('src/data/prefs.js');
   const { dayOf } = await appModule('src/core/daily-goal.js');
-  const saved = { dailyGoal: prefs.dailyGoal.get(), versesToday: prefs.versesToday.get() };
+  const saved = { dailyGoal: prefs.dailyGoal.get(), versesToday: prefs.versesToday.get(), goalDays: prefs.goalDays.get() };
   const text = (id) => doc.getElementById(id).textContent;
+  const today = dayOf(Date.now());
+  const todayCell = () => [...doc.querySelectorAll('.goal-day')].find((d) => d.textContent === String(new Date().getDate()));
   prefs.dailyGoal.clear();
-  prefs.versesToday.set({ day: dayOf(Date.now()), keys: Array.from({ length: 12 }, (_, i) => 43_003_001 + i) });
+  prefs.goalDays.set([]);
+  prefs.versesToday.set({ day: today, keys: Array.from({ length: 12 }, (_, i) => 43_003_001 + i) });
 
   doc.getElementById('goalRing').click();
   ok(!doc.getElementById('goalMenu').hidden, 'menu open');
   eq([text('goalHeadline'), text('goalDetail'), text('goalValue')], ['12 of 20 verses', '8 more to go', '20'], 'today');
+  ok(todayCell().classList.contains('today') && !todayCell().classList.contains('met'), 'today outlined, not filled');
   doc.getElementById('goalLess').click();
   doc.getElementById('goalLess').click();
   eq(prefs.dailyGoal.get(), 10, 'goal stored');
   eq([text('goalHeadline'), text('goalDetail')], ['Goal met', '12 verses read today'], 'met at the lower goal');
   ok(doc.getElementById('goalRing').classList.contains('done'), 'the ring shows it too');
+  eq(prefs.goalDays.get(), [today], 'today recorded');
+  ok(todayCell().classList.contains('met'), 'today filled in');
+  doc.getElementById('goalMore').click();
+  doc.getElementById('goalMore').click();
+  doc.getElementById('goalMore').click();
+  eq(prefs.goalDays.get(), [], 'raising the goal past the count takes today back out');
+  doc.getElementById('goalLess').click();
+  doc.getElementById('goalLess').click();
+  doc.getElementById('goalLess').click();
   doc.getElementById('goalLess').click();
   doc.getElementById('goalLess').click();
   ok(doc.getElementById('goalLess').disabled, 'no lower than 5');
@@ -171,6 +185,7 @@ test("the ring's menu shows today's count and changes the goal", async () => {
 
   if (saved.dailyGoal) prefs.dailyGoal.set(saved.dailyGoal); else prefs.dailyGoal.clear();
   prefs.versesToday.set(saved.versesToday);
+  prefs.goalDays.set(saved.goalDays);
   frame.remove();
 });
 

@@ -21,6 +21,34 @@ export function versesReadToday(tally, now) {
   return keysFor(tally, dayOf(now)).length;
 }
 
+// The days the goal was met: a sorted list of local days ("2026-12-24").
+
+const daysFrom = (days) => (Array.isArray(days) ? days : []);
+
+/** `days` with `day` in it when `met` is true, and without it when not. */
+export function withDayMet(days, day, met) {
+  const others = daysFrom(days).filter((d) => d !== day);
+  return met ? [...others, day].sort() : others;
+}
+
+/** Every day in either list, once, in order. */
+export function mergedDays(a, b) {
+  return [...new Set([...daysFrom(a), ...daysFrom(b)])].sort();
+}
+
+/** The month of `now` as calendar cells, weeks starting on Sunday: null for each blank before the 1st. */
+export function monthCells(now) {
+  const date = new Date(now);
+  const year = date.getFullYear();
+  const month = date.getMonth();
+  const blanks = new Date(year, month, 1).getDay();
+  const length = new Date(year, month + 1, 0).getDate();
+  return [
+    ...Array(blanks).fill(null),
+    ...Array.from({ length }, (_, i) => ({ date: i + 1, day: dayOf(new Date(year, month, i + 1).getTime()) })),
+  ];
+}
+
 export const DEFAULT_GOAL = 20;
 export const GOAL_STEP = 5;
 export const MIN_GOAL = 5;
