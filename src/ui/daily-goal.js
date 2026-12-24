@@ -34,12 +34,11 @@ function countRead(key) {
   showGoal();
 }
 
-// ---------- The ring in the top bar, and its menu ----------
+// ---------- The pie in the top bar, and its menu ----------
 
 const ring = document.getElementById('goalRing');
 const mini = document.getElementById('goalMini');
 const fills = document.querySelectorAll('.goal-fill');
-const left = document.getElementById('goalLeft');
 const goalMenu = document.getElementById('goalMenu');
 const headline = document.getElementById('goalHeadline');
 const detail = document.getElementById('goalDetail');
@@ -54,11 +53,11 @@ function showGoal() {
   const shown = Math.min(read, goal);
   const done = read >= goal;
   for (const fill of fills) {
-    fill.style.strokeDasharray = `${(100 * shown) / goal} 100`;
+    // Undashed when full: a dash the whole length still leaves a hairline gap where it meets itself.
+    fill.style.strokeDasharray = done ? 'none' : `${(100 * shown) / goal} 100`;
     // A round line end draws a dot even at zero length.
     fill.classList.toggle('empty', shown === 0);
   }
-  left.textContent = String(goal - shown);
   ring.classList.toggle('done', done);
   mini.classList.toggle('done', done);
   ring.setAttribute('aria-label', `${read} of ${goal} verses read today`);

@@ -328,8 +328,8 @@ button {
 .track-pin[hidden] { display: none; }
 .chapter-pill .track-pin svg { width: 15px; height: 15px; color: var(--fg); fill: currentColor; }
 .chapter-pill:has(.track-pin:not([hidden])) { gap: 6px; padding-left: 11px; }
-/* The daily goal: a ring that fills with the verses read today around the number still to go,
-   closed with a check once the goal is met. */
+/* The daily goal: a pie that fills with the verses read today, solid with a check once the goal
+   is met. The count itself is in its menu. */
 .goal-ring {
   position: relative;
   width: 38px;
@@ -342,27 +342,16 @@ button {
   backdrop-filter: blur(20px);
   color: var(--fg);
 }
-/* The ring is the button's edge. */
-.topbar .goal-ring > svg:first-child {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-  stroke-width: 3;
-}
+.topbar .goal-ring > svg:first-child { width: 22px; height: 22px; transform: rotate(-90deg); }
+.goal-pie-bg { fill: var(--fg-2); opacity: 0.22; stroke: none; }
+/* The slice: a circle half the pie's radius, drawn with a stroke as wide as the radius. */
+.topbar .goal-ring .goal-fill { stroke-width: 12; stroke-linecap: butt; }
+.goal-pie-edge { stroke-width: 1.5; }
 .goal-track { stroke: var(--fg-2); opacity: 0.3; }
 .goal-fill { transition: stroke-dasharray 0.4s var(--ease-ios); }
 .goal-fill.empty { opacity: 0; }
-.goal-left {
-  position: absolute;
-  font-size: 16px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.topbar .goal-check { position: absolute; width: 20px; height: 20px; stroke-width: 2.6; }
-:is(.goal-ring, .goal-mini):not(.done) .goal-check,
-.goal-ring.done .goal-left { display: none; }
+.topbar .goal-check { position: absolute; width: 14px; height: 14px; stroke: var(--bg); stroke-width: 3; }
+:is(.goal-ring, .goal-mini):not(.done) .goal-check { display: none; }
 
 /* Its menu: today's count, and the goal with a stepper. Opens from the ring as History does from its pill. */
 .history-card.goal-card { left: auto; right: 12px; width: min(300px, calc(100vw - 24px)); transform-origin: top right; }
