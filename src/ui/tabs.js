@@ -1,4 +1,5 @@
 import { feed, onJournalChange } from './app-state.js';
+import { checkReading } from './daily-goal.js';
 import { pauseFeed } from './feed.js';
 import { rail } from './rail.js';
 
@@ -36,6 +37,7 @@ export function showTab(name) {
   for (const node of bibleView) node.inert = !reading;
   for (const [key, view] of Object.entries(tabViews)) view.hidden = key !== name;
   if (!reading) pauseFeed();
+  checkReading();
   renders[name]?.();
 }
 

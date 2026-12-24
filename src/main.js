@@ -8,6 +8,7 @@ import './ui/cards.js';
 import './ui/feed.js';
 import './ui/rail.js';
 import './ui/history.js';
+import './ui/daily-goal.js';
 import './ui/actions.js';
 import './ui/sheets.js';
 import './ui/reflect-sheet.js';

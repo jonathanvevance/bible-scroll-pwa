@@ -1,4 +1,5 @@
 import { reduceMotion } from './app-state.js';
+import { checkReading } from './daily-goal.js';
 import { goToVerse, pauseFeed, stopAdvance } from './feed.js';
 
 // ---------- Sheets ----------
@@ -10,6 +11,7 @@ export function openSheet(dialog, fill) {
   pauseFeed();
   fill?.();
   dialog.showModal();
+  checkReading();
 }
 
 /** Slides the sheet away before closing it; resolves once it is gone. */
@@ -53,7 +55,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog || e.target.closest('[data-close]')) closeSheet(dialog);
   });
-  dialog.addEventListener('close', stopAdvance);
+  dialog.addEventListener('close', () => { stopAdvance(); checkReading(); });
   let queued = false;
   new MutationObserver(() => {
     if (queued) return;

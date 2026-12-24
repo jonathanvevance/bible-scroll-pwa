@@ -9,13 +9,14 @@ const APP = 'bible-scroll';
 const BIBLE = 'bsb.json';
 /** Where the files every language shares are, relative to this worker. */
 const SHARED = '';
-const VERSION = 277;
+const VERSION = 279;
 const CACHE = `${APP}-v${VERSION}`;
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', BIBLE, ...[
   'style.css',
   'books.js',
   'src/core/backup-file.js',
   'src/core/bible.js',
+  'src/core/daily-goal.js',
   'src/core/dates.js',
   'src/core/feed-model.js',
   'src/core/history-list.js',
@@ -30,6 +31,7 @@ const ASSETS = ['./', 'index.html', 'manifest.webmanifest', BIBLE, ...[
   'src/ui/app-state.js',
   'src/ui/backup.js',
   'src/ui/cards.js',
+  'src/ui/daily-goal.js',
   'src/ui/dom.js',
   'src/ui/feed.js',
   'src/ui/history.js',

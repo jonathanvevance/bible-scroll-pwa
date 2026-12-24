@@ -3,6 +3,7 @@ import { chapterName, verseName } from '../core/references.js';
 import { prefs } from '../data/prefs.js';
 import { LIKE, showLiked } from './actions.js';
 import { anySheetOpen, bible, feed, journal, onJournalChange, reduceMotion } from './app-state.js';
+import { checkReading } from './daily-goal.js';
 import { el } from './dom.js';
 import { rememberPlace, updateHistory } from './history.js';
 import { isScrubbing, updateRail } from './rail.js';
@@ -37,6 +38,11 @@ function currentItem() {
 export function currentVerse() {
   const item = currentItem();
   return item?.type === 'verse' ? item.verse : null;
+}
+/** The verse the feed has come to rest on; null while it moves, or at rest between chapters. */
+export function settledVerse() {
+  const item = currentItem();
+  return item?.type === 'verse' && item.id === state.settledID ? item.verse : null;
 }
 /** The verse being read, or between chapters the first chapter loaded. */
 export function readingPlace() {
@@ -144,6 +150,7 @@ export function settle() {
   const next = windowAfterSettling(bible, item, state.window);
   if (next) show(next, item.id);
   updateControls();
+  checkReading();
   scheduleAdvance(item, previousID);
 }
 
@@ -208,6 +215,7 @@ export function settleSoon() {
 
 feed.addEventListener('scroll', () => {
   updateControls();
+  checkReading();
   if (state.glideTop != null && Math.abs(feed.scrollTop - state.glideTop) <= 2) endGlide();
   settleSoon();
 }, { passive: true });
@@ -233,6 +241,7 @@ export function openAt(key) {
   endGlide(); // its timer would pull the feed back to where the glide was going
   show(window, id);
   state.settledID = id;
+  checkReading();
   return id;
 }
 

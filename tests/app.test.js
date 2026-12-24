@@ -113,6 +113,38 @@ test('an open Liked or Reflections tab updates when the journal changes', async 
   frame.remove();
 });
 
+test('a verse counts as read after 3 seconds in view; leaving the Bible tab starts the wait over', async () => {
+  const { frame, doc, appModule } = await boot();
+  ok(doc, 'app started');
+  const { prefs } = await appModule('src/data/prefs.js');
+  const { goToVerse } = await appModule('src/ui/feed.js');
+  const { showTab } = await appModule('src/ui/tabs.js');
+  const saved = { lastVerse: prefs.lastVerse.get(), versesToday: prefs.versesToday.get() };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const { dayOf } = await appModule('src/core/daily-goal.js');
+  const read = () => prefs.versesToday.get().keys;
+  const ring = doc.getElementById('goalRing');
+  const GENESIS_1_2 = 1_001_002;
+  const nineteenOthers = Array.from({ length: 19 }, (_, i) => 43_003_001 + i);
+
+  goToVerse(GENESIS_1_2);
+  prefs.versesToday.set({ day: dayOf(Date.now()), keys: nineteenOthers });
+  await wait(1000);
+  showTab('reflections');
+  await wait(500);
+  showTab('bible');
+  await wait(2000);
+  eq(read().length, 19, 'not yet: 3 seconds in view, but only 2 since coming back');
+  await wait(1500);
+  eq(read(), [...nineteenOthers, GENESIS_1_2], 'counted');
+  ok(ring.classList.contains('done'), 'the ring shows the goal met');
+  eq(ring.getAttribute('aria-label'), '20 of 20 verses read today', 'ring label');
+
+  prefs.lastVerse.set(saved.lastVerse);
+  prefs.versesToday.set(saved.versesToday);
+  frame.remove();
+});
+
 test('a backup restores from its .json (iPhone) and .txt (Android) file', async () => {
   const { frame, doc, appModule } = await boot();
   const win = frame.contentWindow;

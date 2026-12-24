@@ -39,6 +39,8 @@ export function preferences(prefix, storage = localStorage) {
     lastBackupLikes: number('lastBackupLikes'),
     /** The backup banner stays hidden until this time. */
     backupSnoozedUntil: number('backupSnoozedUntil'),
+    /** The verses read today, for the daily goal: `{ day, keys }` (src/core/daily-goal.js). */
+    versesToday: json('versesToday', () => ({ day: '', keys: [] })),
   };
 }
 
