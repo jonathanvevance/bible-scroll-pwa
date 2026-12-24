@@ -354,8 +354,46 @@ button {
   font-variant-numeric: tabular-nums;
 }
 .topbar .goal-check { position: absolute; width: 14px; height: 14px; stroke-width: 2.6; }
-.goal-ring:not(.done) .goal-check,
+:is(.goal-ring, .goal-mini):not(.done) .goal-check,
 .goal-ring.done .goal-left { display: none; }
+
+/* Its menu: today's count, and the goal with a stepper. Opens from the ring as History does from its pill. */
+.history-card.goal-card { left: auto; right: 12px; width: min(300px, calc(100vw - 24px)); transform-origin: top right; }
+.goal-card .history-title { padding-bottom: 8px; }
+.goal-today { display: flex; align-items: center; gap: 14px; padding: 4px 16px 14px; }
+.goal-mini { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.goal-card svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.goal-mini > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); stroke-width: 2.2; }
+.goal-mini .goal-check { position: relative; width: 20px; height: 20px; stroke-width: 2.6; }
+.goal-headline { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.goal-detail { margin: 0; font-size: 13px; color: var(--fg-2); }
+.goal-setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 16px;
+  border-top: 0.5px solid var(--sep);
+  font-size: 17px;
+}
+.goal-setting-name { flex: 1; }
+.goal-value { color: var(--fg-2); font-variant-numeric: tabular-nums; }
+/* iOS's stepper: 32 points tall, with each half taking taps over 44. */
+.stepper { display: flex; align-items: center; height: 32px; border-radius: 9px; background: var(--glass); }
+.stepper button { position: relative; width: 46px; height: 44px; display: grid; place-items: center; color: var(--fg); }
+.stepper button + button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 13px;
+  bottom: 13px;
+  border-left: 0.5px solid var(--sep);
+}
+.stepper button:disabled { color: var(--fg-2); opacity: 0.5; }
+.stepper svg { width: 18px; height: 18px; stroke-width: 2; }
+#goalMenu:not([hidden], .closing) ~ .topbar #goalRing { pointer-events: auto; }
+#goalMenu:not([hidden], .closing) ~ .topbar #historyButton { pointer-events: none; }
+#goalMenu:not([hidden], .closing) ~ .topbar :is(#jumpButton, #historyButton),
+#historyMenu:not([hidden], .closing) ~ .topbar #goalRing { filter: blur(2px) brightness(0.94); }
 .history-pill { gap: 6px; padding: 0 14px 0 11px; }
 .history-pill[hidden] { display: none; }
 
@@ -376,10 +414,10 @@ button {
 .history-menu:not([hidden], .closing) ~ .topbar { pointer-events: none; }
 .history-menu:not([hidden], .closing) ~ .topbar #historyButton { pointer-events: auto; }
 /* The top bar sits above the backdrop so the pill stays sharp; the rest of it blurs by itself. */
-:is(#jumpButton, #historyButton) { transition: filter 0.2s; }
+:is(#jumpButton, #historyButton, #goalRing) { transition: filter 0.2s; }
 .history-menu:not([hidden], .closing) ~ .topbar #jumpButton { filter: blur(2px) brightness(0.94); }
 /* Likewise the History pill while the Jump sheet is open. */
-html:has(#jump[open]:not(.closing)) #historyButton { filter: blur(2px); }
+html:has(#jump[open]:not(.closing)) :is(#historyButton, #goalRing) { filter: blur(2px); }
 /* Closing runs the opening backwards; taps already go to whatever is underneath. */
 .history-menu.closing { pointer-events: none; animation: fade-out 0.2s ease-in forwards; }
 .history-menu.closing .history-card { animation: menu-out 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; }

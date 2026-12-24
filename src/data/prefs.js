@@ -41,6 +41,8 @@ export function preferences(prefix, storage = localStorage) {
     backupSnoozedUntil: number('backupSnoozedUntil'),
     /** The verses read today, for the daily goal: `{ day, keys }` (src/core/daily-goal.js). */
     versesToday: json('versesToday', () => ({ day: '', keys: [] })),
+    /** Verses a day to aim for, or 0 for the default. */
+    dailyGoal: number('dailyGoal'),
   };
 }
 

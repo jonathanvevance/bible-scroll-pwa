@@ -38,17 +38,41 @@
     </div>
   </div>
 
+  <div id="goalMenu" class="history-menu" hidden>
+    <div class="history-card goal-card" role="dialog" aria-label="Daily goal">
+      <p class="history-title">Today</p>
+      <div class="goal-today">
+        <div id="goalMini" class="goal-mini">
+          <svg viewBox="0 0 28 28"><circle class="goal-track" cx="14" cy="14" r="12"/><circle class="goal-fill" cx="14" cy="14" r="12" pathLength="100"/></svg>
+          <svg class="goal-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        </div>
+        <div>
+          <p id="goalHeadline" class="goal-headline"></p>
+          <p id="goalDetail" class="goal-detail"></p>
+        </div>
+      </div>
+      <div class="goal-setting">
+        <span class="goal-setting-name">Daily goal</span>
+        <span id="goalValue" class="goal-value"></span>
+        <div class="stepper">
+          <button id="goalLess" aria-label="Fewer verses a day"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+          <button id="goalMore" aria-label="More verses a day"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <header class="topbar">
     <button id="historyButton" class="pill chapter-pill history-pill" hidden>
       <svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/><path d="M12 8v4l2.5 2"/></svg>
       History
     </button>
     <span class="spacer"></span>
-    <div id="goalRing" class="goal-ring" role="img">
-      <svg viewBox="0 0 28 28"><circle class="goal-track" cx="14" cy="14" r="12"/><circle id="goalFill" class="goal-fill" cx="14" cy="14" r="12" pathLength="100"/></svg>
+    <button id="goalRing" class="goal-ring">
+      <svg viewBox="0 0 28 28"><circle class="goal-track" cx="14" cy="14" r="12"/><circle class="goal-fill" cx="14" cy="14" r="12" pathLength="100"/></svg>
       <span id="goalLeft" class="goal-left"></span>
       <svg class="goal-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
-    </div>
+    </button>
     <button id="jumpButton" class="pill chapter-pill" aria-label="Jump to a chapter">
       <span id="trackPin" class="track-pin" role="img" aria-label="On a pinned track" hidden><svg viewBox="0 -1.5 24 24"><path d="M12 17v5"/><path d="M5 17h14v-1.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2Z"/></svg></span>
       <span id="chapterLabel"></span>

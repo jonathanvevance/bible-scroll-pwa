@@ -1,4 +1,4 @@
-import { dayOf, versesReadToday, withVerseRead } from '../src/core/daily-goal.js';
+import { dayOf, goalFrom, steppedGoal, versesReadToday, withVerseRead } from '../src/core/daily-goal.js';
 import { test, eq } from './runner.js';
 
 const at = (y, m, d, h = 12, min = 0) => new Date(y, m - 1, d, h, min).getTime();
@@ -29,4 +29,15 @@ test('an unreadable tally counts as none', () => {
   eq(versesReadToday({}, noon), 0, 'empty object');
   eq(versesReadToday({ day: '2026-12-24', keys: 'x' }, noon), 0, 'keys not a list');
   eq(withVerseRead(null, 1_001_001, noon), { day: '2026-12-24', keys: [1_001_001] }, 'nothing stored');
+});
+
+test('the goal is 20 until one is chosen, and steps by 5 from 5 to 100', () => {
+  eq(goalFrom(0), 20, 'nothing stored');
+  eq(goalFrom(35), 35, 'chosen');
+  eq(goalFrom(Number.NaN), 20, 'unreadable');
+  eq(goalFrom(500), 20, 'out of range');
+  eq(steppedGoal(20, 1), 25, 'up');
+  eq(steppedGoal(20, -1), 15, 'down');
+  eq(steppedGoal(5, -1), 5, 'no lower than 5');
+  eq(steppedGoal(100, 1), 100, 'no higher than 100');
 });

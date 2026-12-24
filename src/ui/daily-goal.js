@@ -1,13 +1,13 @@
-import { versesReadToday, withVerseRead } from '../core/daily-goal.js';
+import { MAX_GOAL, MIN_GOAL, goalFrom, steppedGoal, versesReadToday, withVerseRead } from '../core/daily-goal.js';
 import { prefs } from '../data/prefs.js';
-import { settledVerse } from './feed.js';
+import { reduceMotion } from './app-state.js';
+import { pauseFeed, settledVerse } from './feed.js';
 import { currentTab } from './tabs.js';
 
 // ---------- Daily goal: counting verses read ----------
 
 /** How long a verse stays in view before it counts as read. */
 const READ_MS = 3000;
-const DAILY_GOAL = 20;
 
 const reflectionSheet = document.getElementById('timeline');
 let timedKey = null;
@@ -34,26 +34,81 @@ function countRead(key) {
   showGoal();
 }
 
-// ---------- The ring in the top bar ----------
+// ---------- The ring in the top bar, and its menu ----------
 
 const ring = document.getElementById('goalRing');
-const fill = document.getElementById('goalFill');
+const mini = document.getElementById('goalMini');
+const fills = document.querySelectorAll('.goal-fill');
 const left = document.getElementById('goalLeft');
+const goalMenu = document.getElementById('goalMenu');
+const headline = document.getElementById('goalHeadline');
+const detail = document.getElementById('goalDetail');
+const goalValue = document.getElementById('goalValue');
+const less = document.getElementById('goalLess');
+const more = document.getElementById('goalMore');
 let midnightTimer = 0;
 
 function showGoal() {
-  const read = Math.min(versesReadToday(prefs.versesToday.get(), Date.now()), DAILY_GOAL);
-  fill.style.strokeDasharray = `${(100 * read) / DAILY_GOAL} 100`;
-  // A round line end draws a dot even at zero length.
-  fill.classList.toggle('empty', read === 0);
-  left.textContent = String(DAILY_GOAL - read);
-  ring.classList.toggle('done', read === DAILY_GOAL);
-  ring.setAttribute('aria-label', `${read} of ${DAILY_GOAL} verses read today`);
+  const goal = goalFrom(prefs.dailyGoal.get());
+  const read = versesReadToday(prefs.versesToday.get(), Date.now());
+  const shown = Math.min(read, goal);
+  const done = read >= goal;
+  for (const fill of fills) {
+    fill.style.strokeDasharray = `${(100 * shown) / goal} 100`;
+    // A round line end draws a dot even at zero length.
+    fill.classList.toggle('empty', shown === 0);
+  }
+  left.textContent = String(goal - shown);
+  ring.classList.toggle('done', done);
+  mini.classList.toggle('done', done);
+  ring.setAttribute('aria-label', `${read} of ${goal} verses read today`);
+  headline.textContent = done ? 'Goal met' : `${read} of ${goal} verses`;
+  detail.textContent = done ? `${read} verses read today` : `${goal - read} more to go`;
+  goalValue.textContent = String(goal);
+  less.disabled = goal <= MIN_GOAL;
+  more.disabled = goal >= MAX_GOAL;
 
   // A new day starts the ring over, even with the app left open overnight.
   clearTimeout(midnightTimer);
   midnightTimer = setTimeout(showGoal, new Date().setHours(24, 0, 1, 0) - Date.now());
 }
+
+function changeGoal(direction) {
+  prefs.dailyGoal.set(steppedGoal(goalFrom(prefs.dailyGoal.get()), direction));
+  showGoal();
+}
+
+const MENU_CLOSE_MS = 200;
+let closeTimer;
+
+/** Not a sheet: it opens under the top bar, so the ring can close it again. */
+function openGoalMenu() {
+  clearTimeout(closeTimer);
+  goalMenu.classList.remove('closing');
+  pauseFeed();
+  showGoal();
+  goalMenu.hidden = false;
+}
+
+/** Shrinks back into the ring, the way it came out, then hides. */
+function closeGoalMenu() {
+  if (goalMenu.hidden || goalMenu.classList.contains('closing')) return;
+  if (reduceMotion.matches) { goalMenu.hidden = true; return; }
+  goalMenu.classList.add('closing');
+  closeTimer = setTimeout(() => {
+    goalMenu.classList.remove('closing');
+    goalMenu.hidden = true;
+  }, MENU_CLOSE_MS);
+}
+
+ring.addEventListener('click', () => {
+  if (goalMenu.hidden || goalMenu.classList.contains('closing')) openGoalMenu();
+  else closeGoalMenu();
+});
+goalMenu.addEventListener('click', (e) => { if (e.target === goalMenu) closeGoalMenu(); });
+less.addEventListener('click', () => changeGoal(-1));
+more.addEventListener('click', () => changeGoal(1));
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGoalMenu(); });
 
 document.addEventListener('visibilitychange', () => {
   checkReading();

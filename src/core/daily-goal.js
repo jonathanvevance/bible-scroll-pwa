@@ -20,3 +20,18 @@ export function withVerseRead(tally, key, now) {
 export function versesReadToday(tally, now) {
   return keysFor(tally, dayOf(now)).length;
 }
+
+export const DEFAULT_GOAL = 20;
+export const GOAL_STEP = 5;
+export const MIN_GOAL = 5;
+export const MAX_GOAL = 100;
+
+/** The daily goal stored as `stored`: the default when nothing usable is stored. */
+export function goalFrom(stored) {
+  return Number.isInteger(stored) && stored >= MIN_GOAL && stored <= MAX_GOAL ? stored : DEFAULT_GOAL;
+}
+
+/** The goal one step up (`direction` 1) or down (-1), kept within MIN_GOAL and MAX_GOAL. */
+export function steppedGoal(goal, direction) {
+  return Math.min(MAX_GOAL, Math.max(MIN_GOAL, goal + direction * GOAL_STEP));
+}
