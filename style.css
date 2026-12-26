@@ -349,9 +349,15 @@ button {
 .goal-pie-edge { stroke-width: 1.5; }
 .goal-track { stroke: var(--fg-2); opacity: 0.3; }
 .goal-fill { transition: stroke-dasharray 0.4s var(--ease-ios); }
+/* Moved every frame while a verse is read: easing would leave it trailing behind. */
+.goal-fill.live { transition: none; }
 .goal-fill.empty { opacity: 0; }
-.topbar .goal-check { position: absolute; width: 14px; height: 14px; stroke: var(--bg); stroke-width: 3; }
-:is(.goal-ring, .goal-mini):not(.done) .goal-check { display: none; }
+.topbar .goal-check {
+  position: absolute; width: 14px; height: 14px; stroke: var(--bg); stroke-width: 3;
+  transition: opacity 0.25s ease, transform 0.3s var(--ease-ios);
+}
+.topbar .goal-ring:not(.done) .goal-check { opacity: 0; transform: scale(0.6); }
+.goal-mini:not(.done) .goal-check { display: none; }
 
 /* Its menu: today's count, and the goal with a stepper. Opens from the ring as History does from its pill. */
 .history-card.goal-card { left: auto; right: 12px; width: min(300px, calc(100vw - 24px)); transform-origin: top right; }

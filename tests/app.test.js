@@ -121,22 +121,26 @@ test('a verse counts as read after 3 seconds in view; leaving the Bible tab star
   const { showTab } = await appModule('src/ui/tabs.js');
   const saved = { lastVerse: prefs.lastVerse.get(), versesToday: prefs.versesToday.get(), goalDays: prefs.goalDays.get() };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const { dayOf } = await appModule('src/core/daily-goal.js');
-  const read = () => prefs.versesToday.get().keys;
+  const { readingDayOf, secondsFor, shareRead } = await appModule('src/core/daily-goal.js');
+  const { currentVerse } = await appModule('src/ui/feed.js');
   const ring = doc.getElementById('goalRing');
   const GENESIS_1_2 = 1_001_002;
-  const nineteenOthers = Array.from({ length: 19 }, (_, i) => 43_003_001 + i);
+  const share = () => shareRead(prefs.versesToday.get(), GENESIS_1_2, Date.now());
+  const nineteenOthers = Object.fromEntries(Array.from({ length: 19 }, (_, i) => [43_003_001 + i, 1]));
 
+  prefs.versesToday.set({ day: readingDayOf(Date.now()), read: nineteenOthers });
   goToVerse(GENESIS_1_2);
-  prefs.versesToday.set({ day: dayOf(Date.now()), keys: nineteenOthers });
   await wait(1000);
+  const seconds = secondsFor(currentVerse().text);
   showTab('reflections');
+  const partly = share();
+  ok(partly > 0 && partly < 1, `part of the verse kept on leaving (${partly})`);
   await wait(500);
+  eq(share(), partly, 'nothing more while away');
+  ok(!ring.classList.contains('done'), 'not met yet');
   showTab('bible');
-  await wait(2000);
-  eq(read().length, 19, 'not yet: 3 seconds in view, but only 2 since coming back');
-  await wait(1500);
-  eq(read(), [...nineteenOthers, GENESIS_1_2], 'counted');
+  await wait(seconds * 1000 + 500);
+  eq(share(), 1, 'carries on from the part read, then counts in full');
   ok(ring.classList.contains('done'), 'the ring shows the goal met');
   eq(ring.getAttribute('aria-label'), '20 of 20 verses read today', 'ring label');
 
@@ -150,14 +154,17 @@ test("the ring's menu shows today's count and changes the goal", async () => {
   const { frame, doc, appModule } = await boot();
   ok(doc, 'app started');
   const { prefs } = await appModule('src/data/prefs.js');
-  const { dayOf } = await appModule('src/core/daily-goal.js');
+  const { readingDayOf } = await appModule('src/core/daily-goal.js');
   const saved = { dailyGoal: prefs.dailyGoal.get(), versesToday: prefs.versesToday.get(), goalDays: prefs.goalDays.get() };
   const text = (id) => doc.getElementById(id).textContent;
-  const today = dayOf(Date.now());
-  const todayCell = () => [...doc.querySelectorAll('.goal-day')].find((d) => d.textContent === String(new Date().getDate()));
+  const today = readingDayOf(Date.now());
+  const todayCell = () => [...doc.querySelectorAll('.goal-day')].find((d) => d.textContent === String(Number(today.slice(8))));
   prefs.dailyGoal.clear();
   prefs.goalDays.set([]);
-  prefs.versesToday.set({ day: today, keys: Array.from({ length: 12 }, (_, i) => 43_003_001 + i) });
+  // The verse on screen is one of the twelve, read in full already, so nothing adds to the count meanwhile.
+  const onScreen = (await appModule('src/ui/feed.js')).currentVerse()?.key ?? 43_003_012;
+  const twelve = Object.fromEntries([...Array.from({ length: 11 }, (_, i) => 43_003_001 + i), onScreen].map((k) => [k, 1]));
+  prefs.versesToday.set({ day: today, read: { ...twelve, 44_001_001: 0.5 } });
 
   doc.getElementById('goalRing').click();
   ok(!doc.getElementById('goalMenu').hidden, 'menu open');
